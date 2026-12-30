@@ -14,6 +14,8 @@ export default [
       ".tanstack/**",
       ".cloudflare/**",
       ".wrangler/**",
+      "test-results/**",
+      "playwright-report/**",
       "app/routeTree.gen.ts",
       "public/**",
     ],
