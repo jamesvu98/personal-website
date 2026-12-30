@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { type MouseEvent, useEffect, useRef, useState } from "react";
 
 const SECTION_ITEMS = [
   { label: "Home", hash: "" },
@@ -93,6 +93,37 @@ export function NavBar() {
     }, 150);
   }
 
+  function handleSectionClick(
+    event: MouseEvent<HTMLAnchorElement>,
+    hash: string,
+  ) {
+    handleNavClick();
+
+    if (
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return;
+    }
+
+    if (window.location.pathname !== "/") {
+      return;
+    }
+
+    const targetHash = hash ? `#${hash}` : "";
+    if (window.location.hash === targetHash) {
+      event.preventDefault();
+      if (hash) {
+        document.getElementById(hash)?.scrollIntoView();
+      } else {
+        window.scrollTo({ top: 0 });
+      }
+    }
+  }
+
   return (
     <header
       className={`fixed left-0 top-0 z-10 w-full bg-navy/85 shadow-xl shadow-black/10 backdrop-blur transition-transform duration-150 ease-linear has-[:focus-visible]:translate-y-0 ${show ? "translate-y-0" : "-translate-y-full"}`}
@@ -107,7 +138,7 @@ export function NavBar() {
               <Link
                 to="/"
                 hash={item.hash || undefined}
-                onClick={handleNavClick}
+                onClick={(event) => handleSectionClick(event, item.hash)}
                 className="transition-colors hover:text-teal-400"
               >
                 <span className="hidden text-teal-400 sm:inline">

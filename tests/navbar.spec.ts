@@ -60,3 +60,84 @@ test("navbar reveals when focused via keyboard while hidden", async ({
     .poll(async () => (await header.boundingBox())?.y ?? -1)
     .toBe(0);
 });
+
+test("re-clicking the active section link scrolls back to it", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  const aboutLink = page.getByRole("link", { name: /About/i });
+  const header = page.locator("header");
+
+  // Jump to About
+  await aboutLink.click();
+  await page.waitForFunction(() => {
+    const el = document.getElementById("about");
+    return el ? Math.abs(el.getBoundingClientRect().top - 96) < 20 : false;
+  });
+  const waitForScrollIdle = () =>
+    page.evaluate(
+      () =>
+        new Promise<void>((resolve) => {
+          let timer = window.setTimeout(resolve, 150);
+          const onScroll = () => {
+            window.clearTimeout(timer);
+            timer = window.setTimeout(resolve, 150);
+          };
+          window.addEventListener("scroll", onScroll, { passive: true });
+          window.addEventListener(
+            "scrollend",
+            () => {
+              window.clearTimeout(timer);
+              window.removeEventListener("scroll", onScroll);
+              resolve();
+            },
+            { once: true, passive: true },
+          );
+        }),
+    );
+  await waitForScrollIdle();
+
+  // Scroll away (down, then wait for smooth scroll to finish before scrolling up)
+  await page.mouse.wheel(0, 600);
+  await waitForScrollIdle();
+  await expect
+    .poll(async () => (await header.boundingBox())?.y ?? 0)
+    .toBeLessThan(0);
+
+  await page.mouse.wheel(0, -200);
+  await waitForScrollIdle();
+  await expect
+    .poll(async () => (await header.boundingBox())?.y ?? -1)
+    .toBe(0);
+
+  // Re-click About while hash is already #about -> should scroll back to About
+  await aboutLink.click();
+  await waitForScrollIdle();
+  await page.waitForFunction(() => {
+    const el = document.getElementById("about");
+    return el ? Math.abs(el.getBoundingClientRect().top - 96) < 20 : false;
+  });
+  await expect(header).toBeInViewport();
+});
+
+test("clicking Home on / without a hash scrolls back to the top", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  const header = page.locator("header");
+
+  // Scroll down, wait for scroll to settle, then slightly up to reveal the navbar
+  await page.mouse.wheel(0, 600);
+  await page.waitForFunction(() => window.scrollY > 300);
+  await page.waitForTimeout(250);
+  await page.mouse.wheel(0, -100);
+  await expect
+    .poll(async () => (await header.boundingBox())?.y ?? -1)
+    .toBe(0);
+
+  await page.getByRole("link", { name: /Home/i }).click();
+  await page.waitForFunction(() => window.scrollY === 0);
+  await expect(header).toBeInViewport();
+});
