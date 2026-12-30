@@ -2,4 +2,8 @@ node_modules
 
 /.cache
 /build
+/dist
+/.tanstack
+/.cloudflare
+/.wrangler
 .env

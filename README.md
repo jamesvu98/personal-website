@@ -1,8 +1,9 @@
 # My personal website
 
 ## Tech Stack
-- React with Remix (SPA mode)
-- Tailwind
+- React with TanStack Start (SPA mode)
+- Tailwind CSS
+- Deployed on Cloudflare Workers (Static Assets)
 
 ## Some challenges
 
