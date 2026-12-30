@@ -1,5 +1,26 @@
 import { ReactNode, useEffect, useRef, useState } from "react";
 
+const observerCallbacks = new WeakMap<Element, () => void>();
+let sharedObserver: IntersectionObserver | null = null;
+
+function getSharedObserver() {
+  if (!sharedObserver) {
+    sharedObserver = new IntersectionObserver((entries, observer) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          const onIntersect = observerCallbacks.get(entry.target);
+          if (onIntersect) {
+            onIntersect();
+            observerCallbacks.delete(entry.target);
+          }
+          observer.unobserve(entry.target);
+        }
+      }
+    });
+  }
+  return sharedObserver;
+}
+
 export function FadeIn({ children }: { children: ReactNode }) {
   const [show, setShow] = useState(false);
   const fadeInRef = useRef<HTMLDivElement>(null);
@@ -7,20 +28,15 @@ export function FadeIn({ children }: { children: ReactNode }) {
   useEffect(() => {
     const el = fadeInRef.current;
     if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          setShow(true);
-          observer.disconnect();
-        }
-      }
-    });
-
+    const observer = getSharedObserver();
+    observerCallbacks.set(el, () => setShow(true));
     observer.observe(el);
 
     return () => {
-      observer.disconnect();
+      observerCallbacks.delete(el);
+      observer.unobserve(el);
     };
   }, []);
 

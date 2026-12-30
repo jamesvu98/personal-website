@@ -1,18 +1,13 @@
 import ExternalIcon from "~/assets/external-link.png";
-import FolderSvg from "~/assets/folder-icon";
+import { FolderIcon } from "~/assets/folder-icon";
 import GithubIcon from "~/assets/github.png";
-import { projects } from "~/data";
+import type { ProjectItem } from "~/data";
 
-export function ProjectCard({
-  title,
-  desc,
-  stack,
-  links,
-}: (typeof projects)[number]) {
+export function ProjectCard({ title, desc, stack, links }: ProjectItem) {
   return (
-    <div className="flex flex-col rounded-xl bg-lightNavy p-6">
+    <article className="flex flex-col rounded-xl bg-lightNavy p-6">
       <div className="flex items-center justify-between">
-        <FolderSvg />
+        <FolderIcon />
         <div className="flex items-center gap-3">
           {links.github && (
             <a
@@ -43,6 +38,6 @@ export function ProjectCard({
       <p className="mt-auto font-mono text-sm text-slate-500">
         {stack.join(", ")}
       </p>
-    </div>
+    </article>
   );
 }

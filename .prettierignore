@@ -1,0 +1,7 @@
+app/routeTree.gen.ts
+dist
+build
+.tanstack
+.cloudflare
+.wrangler
+public/references

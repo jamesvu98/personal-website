@@ -13,9 +13,13 @@ export function NavBar() {
   const [show, setShow] = useState(true);
 
   useEffect(() => {
+    lastScrollY.current = window.scrollY;
+
     function handleScroll() {
       const currentY = window.scrollY;
-      if (currentY > 64 && currentY > lastScrollY.current) {
+      if (currentY <= 64) {
+        setShow(true);
+      } else if (currentY > lastScrollY.current) {
         setShow(false);
       } else {
         setShow(true);
@@ -31,7 +35,7 @@ export function NavBar() {
 
   return (
     <header
-      className={`fixed left-0 top-0 z-10 w-full bg-navy/85 shadow-xl shadow-black/10 backdrop-blur transition-transform duration-150 ease-linear ${show ? "translate-y-0" : "-translate-y-full"}`}
+      className={`fixed left-0 top-0 z-10 w-full bg-navy/85 shadow-xl shadow-black/10 backdrop-blur transition-transform duration-150 ease-linear focus-within:translate-y-0 ${show ? "translate-y-0" : "-translate-y-full"}`}
     >
       <nav
         aria-label="Primary"
@@ -58,7 +62,9 @@ export function NavBar() {
               className="transition-colors hover:text-teal-400"
               activeProps={{ className: "text-teal-400" }}
             >
-              <span className="hidden text-teal-400 sm:inline">04. </span>
+              <span className="hidden text-teal-400 sm:inline">
+                {String(SECTION_ITEMS.length).padStart(2, "0")}.{" "}
+              </span>
               References
             </Link>
           </li>
