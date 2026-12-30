@@ -1,13 +1,15 @@
 export function Item({
   text,
-  classes = "",
+  className = "",
 }: {
   text: string;
-  classes?: string;
+  className?: string;
 }) {
   return (
-    <li className={`mt-1 flex ${classes}`}>
-      <span className="mr-2 text-teal-400">▹</span>
+    <li className={className ? `flex ${className}` : "flex"}>
+      <span aria-hidden="true" className="mr-2 text-teal-400">
+        ▹
+      </span>
       {text}
     </li>
   );
