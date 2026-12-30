@@ -6,7 +6,7 @@
   "scripts": {
     "build": "vite build",
     "cf-typegen": "cf types",
-    "deploy": "npm run build && cf deploy",
+    "deploy": "npm run build && cf deploy --prebuilt",
     "dev": "vite dev",
     "lint": "eslint --cache --cache-location ./node_modules/.cache/eslint .",
     "preview": "vite preview",
