@@ -2,16 +2,36 @@
 @tailwind components;
 @tailwind utilities;
 
-::-webkit-scrollbar {
-  width: theme(width[1.5]);
-  background: theme(colors.slate.900);
-}
-
-::-webkit-scrollbar-thumb {
-  background: theme(colors.slate.600);
-  border-radius: 100px;
+:root {
+  color-scheme: dark;
+  --scrollbar-thumb: theme(colors.slate.500);
+  --scrollbar-track: theme(colors.slate.900);
 }
 
 html {
-  scroll-behavior: smooth;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scrollbar-width: thin;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@supports not (scrollbar-color: auto) {
+  html {
+    scrollbar-width: auto;
+  }
+
+  ::-webkit-scrollbar {
+    width: theme(width[1.5]);
+    height: theme(height[1.5]);
+    background: var(--scrollbar-track);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 100px;
+  }
 }

@@ -37,6 +37,9 @@ export default {
           },
         },
       }),
+      fontSize: {
+        hero: "clamp(2.25rem, 1.5rem + 4vw, 4.5rem)",
+      },
       animation: {
         type: "typing 1.5s steps(20) forwards, blink_cursor 1s step-end infinite",
         ripple: "ripple 0.5s ease-out forwards",

@@ -1,21 +1,26 @@
-import { vitePlugin as remix } from "@remix-run/dev";
-import { installGlobals } from "@remix-run/node";
 import path from "path";
+import { cloudflare } from "@cloudflare/vite-plugin";
+import { tanstackStart } from "@tanstack/react-start/plugin/vite";
+import viteReact from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
-import tsconfigPaths from "vite-tsconfig-paths";
-
-installGlobals();
 
 export default defineConfig({
   resolve: {
+    tsconfigPaths: true,
     alias: {
-      "@": path.resolve(__dirname, "app/assets"),
+      "@": path.resolve(import.meta.dirname, "app/assets"),
     },
   },
   plugins: [
-    remix({
-      ssr: false,
+    cloudflare({
+      viteEnvironment: { name: "ssr" },
     }),
-    tsconfigPaths(),
+    tanstackStart({
+      srcDirectory: "app",
+      spa: {
+        enabled: true,
+      },
+    }),
+    viteReact(),
   ],
 });
